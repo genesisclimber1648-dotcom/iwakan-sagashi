@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#050506">
+  <title>何かがおかしい</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" sizes="48x48" href="./game-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+</head>
+<body>
+  <main id="app">
+    <section id="startPanel" class="view start-view">
+      <div class="start-card">
+        <img id="secretEditorTrigger" class="title-logo secret-hold-target" src="assets/title_logo.png" alt="何かがおかしい" draggable="false">
+        <p class="rules">画像の中にある「違和感」を1つ探してタップ。<br>1ステージで3回間違えるとゲームオーバー。</p>
+        <button id="startButton" class="primary-button" type="button">START</button>
+        <button id="stageSelectButton" class="sub-button hidden" type="button">STAGE SELECT</button>
+        <button id="startSoundButton" class="icon-button sound-button" type="button" aria-label="BGMと効果音を切り替える">🔊</button>
+      </div>
+    </section>
+
+    <section id="stageSelectPanel" class="view hidden">
+      <header class="panel-header">
+        <button id="stageBackButton" class="text-button" type="button">← BACK</button>
+        <h1 id="stageSelectTitle" class="secret-hold-target">STAGE SELECT</h1>
+        <button id="selectSoundButton" class="icon-button sound-button" type="button" aria-label="BGMと効果音を切り替える">🔊</button>
+      </header>
+      <div id="stageGrid" class="stage-grid"></div>
+    </section>
+
+    <section id="gamePanel" class="view game-view hidden">
+      <div class="game-toolbar">
+        <div id="stageText" class="stage-count">01 / 46</div>
+        <button id="soundToggleButton" class="icon-button sound-button" type="button" aria-label="BGMと効果音を切り替える">🔊</button>
+      </div>
+      <div id="imageShell" class="image-shell" aria-label="違和感を探す画像">
+        <img id="sceneImage" class="scene-image" alt="ステージ画像" draggable="false">
+        <div id="markerLayer" class="marker-layer" aria-hidden="true"></div>
+        <div id="loading" class="loading">LOADING...</div>
+      </div>
+    </section>
+
+    <section id="resultPanel" class="view hidden">
+      <div class="result-card">
+        <div id="resultSymbol" class="result-symbol secret-hold-target"></div>
+        <h1 id="resultTitle" class="secret-hold-target">GAME CLEAR!</h1>
+        <p id="resultMessage"></p>
+        <dl class="result-stats">
+          <div><dt>CLEAR</dt><dd id="clearCount">0 / 46</dd></div>
+          <div><dt>MISS</dt><dd id="missCount">0</dd></div>
+        </dl>
+        <button id="retryButton" class="primary-button" type="button">RETRY</button>
+        <button id="resultStageSelectButton" class="sub-button hidden" type="button">STAGE SELECT</button>
+        <button id="quitButton" class="text-button result-quit" type="button">TITLE</button>
+      </div>
+    </section>
+
+    <section id="editorPanel" class="view editor-view hidden">
+      <header class="panel-header editor-header">
+        <button id="editorBackButton" class="text-button" type="button">← TITLE</button>
+        <div id="editorStageLabel" class="editor-stage-label">STAGE 1 / 46</div>
+        <button id="editorPlayButton" class="text-button" type="button">TEST</button>
+      </header>
+
+      <div class="editor-nav">
+        <button id="editorPrevButton" class="sub-button" type="button">← PREV</button>
+        <button id="editorNextButton" class="sub-button" type="button">NEXT →</button>
+      </div>
+
+      <div id="editorShell" class="editor-shell">
+        <img id="editorImage" class="scene-image" alt="編集対象画像" draggable="false">
+        <div id="editorOverlay" class="editor-overlay">
+          <div id="editRect1" class="edit-rect edit-rect-1 active"></div>
+          <div id="editRect2" class="edit-rect edit-rect-2 hidden"></div>
+        </div>
+        <div id="editorLoading" class="loading">LOADING...</div>
+      </div>
+
+      <div class="editor-panel-card">
+        <p class="editor-help">判定1・判定2を切り替えて編集できます。画像上をドラッグすると選択中の判定を描き直します。設定はこのブラウザに保存されます。</p>
+
+        <div class="target-toolbar">
+          <div class="target-slot-row">
+            <button id="target1Button" class="target-slot active" type="button">判定1</button>
+            <button id="target2Button" class="target-slot" type="button" disabled>判定2</button>
+          </div>
+          <div class="target-manage-row">
+            <button id="addSecondTargetButton" class="sub-button small" type="button">判定2を追加</button>
+            <button id="removeTargetButton" class="sub-button small" type="button" disabled>選択中を削除</button>
+          </div>
+        </div>
+
+        <div id="editorValues" class="editor-values"></div>
+
+        <div class="editor-controls-grid">
+          <div class="editor-control-group">
+            <div class="editor-control-label">判定サイズの微調整</div>
+            <div class="editor-control-row">
+              <button data-edit="narrower" type="button">横－</button>
+              <button data-edit="wider" type="button">横＋</button>
+              <button data-edit="shorter" type="button">縦－</button>
+              <button data-edit="taller" type="button">縦＋</button>
+            </div>
+          </div>
+          <div class="editor-control-group">
+            <div class="editor-control-label">判定の移動</div>
+            <div class="editor-control-row">
+              <button data-edit="left" type="button">←</button>
+              <button data-edit="up" type="button">↑</button>
+              <button data-edit="down" type="button">↓</button>
+              <button data-edit="right" type="button">→</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="field-label">判定形状
+          <select id="shapeSelect">
+            <option value="rect">四角</option>
+            <option value="ellipse">楕円</option>
+          </select>
+        </label>
+        <label class="field-label">判定の回転
+          <div class="rotation-control">
+            <input id="angleInput" type="range" min="-180" max="180" step="1" value="0">
+            <output id="angleValue">0°</output>
+          </div>
+        </label>
+        <label class="field-label">正解後の説明文
+          <textarea id="explanationInput" rows="4"></textarea>
+        </label>
+        <div class="editor-action-row">
+          <button id="editorSaveTextButton" class="primary-button small" type="button">説明文を保存</button>
+          <button id="editorResetButton" class="sub-button small" type="button">初期値に戻す</button>
+        </div>
+        <div class="editor-action-row">
+          <button id="editorCopyCurrentButton" class="sub-button small" type="button">現在の設定をコピー</button>
+          <button id="editorCopyAllButton" class="sub-button small" type="button">全設定をコピー</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="answerOverlay" class="answer-overlay hidden" role="dialog" aria-modal="true">
+    <div class="answer-card">
+      <div class="answer-badge"><img src="assets/correct.svg" alt="正解"></div>
+      <div id="answerCrop" class="answer-crop"><img id="answerImage" alt="正解箇所の拡大"></div>
+      <p id="answerExplanation" class="answer-explanation"></p>
+      <button id="answerNextButton" class="primary-button" type="button">NEXT</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="game.js?v=20261019-v38-45stages" defer></script>
+</body>
+</html>
