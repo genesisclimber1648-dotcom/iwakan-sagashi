@@ -1,17 +1,107 @@
 (() => {
   'use strict';
 
-  const TARGET_STORAGE_KEY = 'it_feels_off_targets_v38_45stages';
-  const LEGACY_TARGET_STORAGE_KEYS = [];
-  const UNLOCK_STORAGE_KEY = 'it_feels_off_stage_select_unlocked_v38_45stages';
-  const LEGACY_UNLOCK_STORAGE_KEYS = ['it_feels_off_stage_select_unlocked_v36_46stages', 'it_feels_off_stage_select_unlocked_v35_46stages', 'it_feels_off_stage_select_unlocked_v33_36stages'];
+  const TARGET_STORAGE_KEY = 'nanikaga_okashii_targets_v39_51stages';
+  const UNLOCK_STORAGE_KEY = 'nanikaga_okashii_stage_select_unlocked_v39_51stages';
+  // Read previous saves once. All writes use the new title.
+  const previousTitle = 'it_feels_off';
+  const LEGACY_TARGET_STORAGE_KEYS = [previousTitle + '_targets_v38_45stages'];
+  const LEGACY_UNLOCK_STORAGE_KEYS = ['v38_45stages','v36_46stages','v35_46stages','v33_36stages']
+    .map(version => previousTitle + '_stage_select_unlocked_' + version);
   const EDIT_STEP = 0.005;
   const MIN_SIZE = 0.01;
   const CORRECT_ICON_SRC = 'assets/correct.svg';
   const WRONG_ICON_SRC = 'assets/wrong.svg';
   const GAME_BGM_SRCS = ['assets/Locked_Ward.mp3'];
 
+  const addedStages = [
+  {
+    "src": "assets/scene47.webp",
+    "targets": [
+      {
+        "x": 0.753,
+        "y": 0.748,
+        "w": 0.247,
+        "h": 0.135,
+        "shape": "ellipse",
+        "angle": 0
+      }
+    ],
+    "explanation": "湯船の奥から、二つの目がこちらを見ている……"
+  },
+  {
+    "src": "assets/scene48.webp",
+    "targets": [
+      {
+        "x": 0.13,
+        "y": 0.452,
+        "w": 0.135,
+        "h": 0.068,
+        "shape": "ellipse",
+        "angle": 0
+      }
+    ],
+    "explanation": "走っている電車の窓に、外から手をついているのは誰？"
+  },
+  {
+    "src": "assets/scene49.webp",
+    "targets": [
+      {
+        "x": 0.019,
+        "y": 0.092,
+        "w": 0.302,
+        "h": 0.331,
+        "shape": "ellipse",
+        "angle": 0
+      }
+    ],
+    "explanation": "霧の中の木々に紛れて、長い髪の女が笑っている……"
+  },
+  {
+    "src": "assets/scene50.webp",
+    "targets": [
+      {
+        "x": 0.105,
+        "y": 0.423,
+        "w": 0.226,
+        "h": 0.31,
+        "shape": "ellipse",
+        "angle": 0
+      }
+    ],
+    "explanation": "波打ち際に、肌が真っ白で目が真っ黒な女が立っている……"
+  },
+  {
+    "src": "assets/scene51.webp",
+    "targets": [
+      {
+        "x": 0.026,
+        "y": 0.15,
+        "w": 0.155,
+        "h": 0.074,
+        "shape": "ellipse",
+        "angle": 0
+      }
+    ],
+    "explanation": "カーテンの左側。壁に開いた目が、じっとこちらを見ている……"
+  },
+  {
+    "src": "assets/scene52.webp",
+    "targets": [
+      {
+        "x": 0.598,
+        "y": 0.059,
+        "w": 0.275,
+        "h": 0.254,
+        "shape": "ellipse",
+        "angle": 0
+      }
+    ],
+    "explanation": "ポニーテールの私が振り返っても、鏡の中のツインテールの子は正面を向いたまま……"
+  }
+];
   const defaultStages = [
+  ...addedStages,
   {
     "src": "assets/scene25.jpg",
     "targets": [
@@ -870,12 +960,8 @@
         if (!raw) continue;
         const saved = JSON.parse(raw);
         if (!Array.isArray(saved)) continue;
-        // Older versions were ordered scene1, scene2...; remap by source name after the v33 area sort.
-        saved.forEach((entry,index)=>{
-          const src = `assets/scene${index+1}.jpg`;
-          const stage = stages.find((s)=>s.src===src);
-          applySavedEntry(stage,entry);
-        });
+        // v38 stored entries in display order. Its 45 scenes follow the new ones.
+        saved.forEach((entry,index)=>applySavedEntry(stages[index + addedStages.length],entry));
         saveCustomStages();
         return;
       }
